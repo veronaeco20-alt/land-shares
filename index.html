@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.anthropic.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>حاسبة حصص الأراضي</title>
+<meta name="claude:search" content="حاسبة حصص الأراضي: أداة جوال لحساب حصة كل مالك بالمتر المربع من كوشان فلسطيني. تصوّر الكوشان أو ترفع PDF فتنقرأ الأسماء والحصص، أو تدخلها بيدك. فيها شوارع واقتطاع ووقف وقسائم وسعر المتر، ورسم للقطعة مقسومة حسب النسب. Land share calculator, deed reader, inheritance shares to square metres.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#262e8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="حصص الأراضي">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0f1230);--ink:light-dark(#15173a,#eceefb);--soft:light-dark(#5a5d80,#a9adcf);
+--field:light-dark(#262e8c,#1c2370);--onfield:#fff;--pale:light-dark(#eef0fb,#1a1e48);--line:light-dark(#cfd3ec,#343a72);
+--gold:#f2b705;--ok:light-dark(#0b6b3a,#6fdca0);--bad:light-dark(#b3182d,#ff93a0);--warn:light-dark(#fff3c9,#443a10);--link:light-dark(#262e8c,#aeb6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,46px);font-weight:700}
+h2{font-size:20px;font-weight:700}
+p{margin:0}
+.w{max-width:860px;margin:auto;padding-inline:16px}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:var(--pale);color:var(--ink);font-weight:600;cursor:pointer}
+button.main{background:var(--gold);color:#15173a}
+button.blue{background:var(--field);color:#fff}
+button.plain{background:none;color:var(--link);padding-inline:8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--field);flex:none;margin:0}
+label{display:block;font-size:14px;color:var(--soft)}
+label>input,label>select{margin-top:2px;color:var(--ink)}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+section{padding-block:22px}
+section>h2{margin-bottom:12px}
+.hint{font-size:14px;color:var(--soft)}
+
+/* البداية */
+.hero{background:var(--field);color:var(--onfield);overflow:hidden}
+.hero .w{display:grid;gap:18px;padding-block:28px 0}
+.hero p{max-width:36ch;opacity:.9}
+.hero .go{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:560px}
+.hero .go button{min-height:58px;font-size:18px}
+.hero .go .second{background:#fff;color:#262e8c}
+.hero svg{display:block;width:calc(100% + 32px);height:auto;margin:4px -16px 0}
+.saved{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.saved li{border-bottom:1px solid var(--line)}
+.saved button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;background:none;border-radius:0;padding:14px 4px;font-weight:400}
+.saved b{font-size:17px}.saved .hint{grid-column:1}
+.saved .big{grid-row:1/3;grid-column:2;align-self:center;font-size:18px}
+
+/* قراءة الصور */
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-block:14px;padding:0;list-style:none}
+.shots li{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--pale)}
+.shots img{width:100%;height:100%;object-fit:cover;display:block}
+.shots button{position:absolute;inset:4px 4px auto auto;min-height:36px;width:36px;padding:0;border-radius:50%;background:#15173acc;color:#fff}
+.shots span{position:absolute;inset:auto 0 0;background:#15173acc;color:#fff;font-size:13px;text-align:center;padding:3px}
+.shots .done span{background:#0b6b3a}.shots .err span{background:#b3182d}.shots .busy span{background:var(--gold);color:#15173a}
+
+/* القطعة */
+.top{background:var(--field);color:#fff;padding-block:8px 20px}
+.top button{background:none;color:#fff;padding-inline:4px}
+.top .sum{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;margin-top:4px}
+.top .sum div{font-size:14px;opacity:1}
+.top .sum .big{display:block;font-size:26px;font-weight:700}
+.check{padding-block:12px;font-weight:600;background:var(--pale)}
+.check.ok{color:var(--ok)}.check.bad{color:var(--bad)}
+.notes{background:var(--warn);padding-block:4px}
+.notes>.w>div{padding-block:10px;border-bottom:1px solid var(--line)}
+.notes>.w>div:last-child{border:0}
+.notes .row{margin-top:8px}
+.plot{position:relative;width:100%;height:min(62vw,340px);margin-block:4px 8px;background:var(--pale);overflow:hidden;border:3px solid var(--ink)}
+.plot button{position:absolute;min-height:0;border-radius:0;border:1.5px solid #fff;color:#fff;padding:4px 6px;font-size:13px;line-height:1.3;font-weight:500;text-align:start;overflow:hidden;display:block}
+.plot button:focus-visible{outline-offset:-4px}
+.own{list-style:none;margin:0;padding:0}
+.own>li{border-top:1px solid var(--line);padding-block:14px;display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:8px;align-items:center;scroll-margin:20px}
+.own>li.hit{background:var(--warn)}
+.own .i{color:var(--soft);font-size:14px;text-align:center}
+.own .x{padding:0;background:none;color:var(--soft);font-size:22px;font-weight:400}
+.own .r{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 12px;align-items:end}
+.own .r.lot{grid-template-columns:minmax(0,1fr) 60px 122px}.own .r.lot .big{font-size:18px}
+.own .res{text-align:end;line-height:1.25}
+.own .res .big{font-size:20px;font-weight:700;display:block;white-space:nowrap}
+.own .m{grid-column:2/4;font-size:14px;color:var(--soft)}
+.own .m .f{color:var(--bad);font-weight:600}
+.own .m button{min-height:36px;padding:2px 12px;margin-inline-start:6px;font-size:14px}
+.own li.bad input[data-o=s],.own li.noname input[data-o=name]{border-color:var(--bad);border-width:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:500;text-align:start}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td input{max-width:110px}
+details{border-top:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;font-weight:400;color:var(--soft)}
+details[open]>summary::after{content:"−"}
+summary span{margin-inline-start:auto;font-size:14px;color:var(--soft);font-weight:400}
+details>div{padding-bottom:18px;display:grid;gap:12px}
+.st{display:grid;grid-template-columns:1fr 1fr 1.2fr 44px;gap:8px;align-items:end}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px;z-index:3}
+.bar .w{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.bar button{padding-inline:6px}
+#toast{position:fixed;inset:auto 16px 84px;margin:auto;max-width:460px;background:#15173a;color:#fff;border:1px solid #5a5d80;border-radius:10px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+#toast button{background:none;color:var(--gold);min-height:36px}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="hero"><div class="w">
+    <h1>حاسبة حصص الأراضي</h1>
+    <p>صوّر الكوشان، وبتطلع حصة كل مالك بالمتر المربع.</p>
+    <div class="go">
+      <button class="main" id="go-read">اقرأ من صورة الكوشان</button>
+      <button class="second" id="go-hand">أدخل الحصص بإيدي</button>
+      <button class="second" id="b-install" hidden>نزّل التطبيق على الجوال</button>
+    </div>
+    <p id="ios-install" hidden>لتنزّله على الآيفون: من Safari اكبس زر المشاركة، وبعدها «إضافة إلى الشاشة الرئيسية».</p>
+    <svg viewBox="0 0 860 250" role="img" aria-label="رسم قطعة أرض مقسومة على مالكين">
+      <path d="M95 250 180 96 640 44 800 250Z" fill="#fff"/>
+      <path d="M111 250 188 104 330 88 300 250Z" fill="#5a66d6"/>
+      <path d="M336 87 468 72 482 160 318 178Z" fill="#8f98ea"/>
+      <path d="M306 250 317 184 484 166 497 250Z" fill="#3d48b8"/>
+      <path d="M474 71 634 53 700 142 489 165Z" fill="#f2b705"/>
+      <path d="M505 250 491 171 704 148 783 250Z" fill="#aab1f2"/>
+      <g fill="#fff" stroke="#15173a" stroke-width="3"><circle cx="184" cy="100" r="7"/><circle cx="637" cy="48" r="7"/><circle cx="333" cy="87" r="5"/><circle cx="471" cy="72" r="5"/><circle cx="703" cy="145" r="5"/></g>
+    </svg>
+  </div></div>
+  <section class="w">
+    <h2>القطع المحفوظة</h2>
+    <input id="find" type="search" placeholder="دوّر برقم القطعة أو الحوض أو اسم مالك" aria-label="بحث بالقطع" hidden style="margin-bottom:10px">
+    <ul class="saved" id="saved"></ul>
+    <p class="hint" id="saved-note">بنحمّل القطع…</p>
+    <div class="row" style="margin-top:12px"><button id="b-out" hidden>احفظ نسخة من كل القطع</button><button id="b-in">استرجع من نسخة</button></div>
+    <input type="file" id="f-in" accept=".json,application/json" hidden>
+  </section>
+</main>
+
+<main id="read" hidden>
+  <div class="top"><div class="w"><button data-go="home">→ رجوع</button><h1 style="font-size:28px">صور الكوشان</h1></div></div>
+  <section class="w">
+    <p>ضيف كل صفحات الكوشان، كل صفحة بصورة. خلّي الورقة كاملة ومبيّنة وبدون ظل على جدول الحصص.</p>
+    <ul class="shots" id="shots"></ul>
+    <div class="row">
+      <button class="blue" id="b-cam">صوّر صفحة</button>
+      <button id="b-file">اختر صور أو PDF</button>
+    </div>
+    <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="f-file" accept="image/*,application/pdf" multiple hidden>
+    <div class="row" style="margin-top:20px">
+      <button class="main" id="b-read" disabled style="flex:1;min-height:54px;font-size:18px">اقرأ واحسب</button>
+      <button id="b-stop" hidden>وقّف</button>
+    </div>
+    <p id="read-msg" role="status" style="margin-top:12px"></p>
+    <div id="key-box" hidden style="margin-top:16px">
+      <div id="key-new"><label>مفتاح Claude (بتدخله مرة وحدة، نفس مفتاح تطبيق المكتب)<input id="k-key" type="password" dir="ltr" autocomplete="off" placeholder="sk-ant-..."></label>
+        <div class="row" style="margin-top:8px"><button class="blue" id="b-key">احفظ المفتاح</button><span id="key-msg" role="status" style="color:var(--bad)"></span></div>
+        <p class="hint" style="margin-top:8px">بينحفظ على هالجوال بس. القراءة بتنحسب على حساب المفتاح.</p></div>
+      <div id="key-on" class="row"><span class="hint">مفتاح Claude محفوظ على هالجوال.</span><button class="plain" id="b-unkey">غيّره</button></div>
+    </div>
+    <p class="hint" style="margin-top:12px">الصور بتنبعث لـ Claude من حسابك ليقرأها، وما بتنحفظ بالتطبيق. اللي بينحفظ هو الأسماء والأرقام بس.</p>
+  </section>
+</main>
+
+<main id="plot" hidden>
+  <div class="top"><div class="w">
+    <div class="row" style="justify-content:space-between"><button data-go="home">→ كل القطع</button><button id="b-del">احذف القطعة</button></div>
+    <h1 id="p-title" style="font-size:28px"></h1>
+    <p id="p-village"></p>
+    <div class="sum" id="p-sum"></div>
+  </div></div>
+  <div class="check" id="p-check" role="status"></div>
+  <div class="notes" id="p-notes" hidden><div class="w"></div></div>
+
+  <section class="w">
+    <h2>بيانات القطعة</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(96px,1fr))">
+      <label>رقم الحوض<input data-k="basin" id="k-basin"></label>
+      <label>رقم القطعة<input data-k="parcel" id="k-parcel"></label>
+      <label>القرية<input data-k="village" id="k-village"></label>
+      <label>المساحة: دونم<input data-k="dunam" id="k-dunam" inputmode="decimal"></label>
+      <label>المساحة: م²<input data-k="sqm" id="k-sqm" inputmode="decimal"></label>
+      <label>أصل الحصص<input data-k="base" id="k-base" inputmode="decimal"></label>
+    </div>
+    <p class="hint" id="base-hint" style="margin-top:8px"></p>
+  </section>
+
+  <section class="w" id="p-map" hidden style="padding-block:0 8px">
+    <div class="plot" id="map" role="group" aria-label="القطعة مقسومة حسب نسب الحصص"></div>
+    <p class="hint">الرسم للنسب بس، مش تقسيم على الأرض. اكبس على أي جزء لتشوف صاحبه.</p>
+  </section>
+
+  <section class="w">
+    <div class="row" style="justify-content:space-between"><h2>المالكون</h2><span class="hint num" id="own-count"></span></div>
+    <div class="row" style="gap:2px 24px;margin-block:4px 8px">
+      <label class="ck"><input type="checkbox" id="c-lots">وزّعهم على قسائم</label>
+      <label class="ck"><input type="checkbox" id="c-frac">الحصص كسور (مثل 1/8)</label>
+    </div>
+    <ul class="own" id="own"></ul>
+    <button class="blue" id="b-add" style="width:100%;margin-top:6px">+ مالك</button>
+    <p class="hint" style="margin-top:8px">بتقدر تنسخ عمود الأسماء والحصص من الإكسل وتلصقه بخانة الاسم.</p>
+  </section>
+
+  <section class="w" id="p-lots" hidden>
+    <h2>القسائم</h2>
+    <table><thead><tr><th>القسيمة</th><th>المالكون</th><th>الصافي م²</th><th>المفرز فعلياً</th><th>الفرق</th></tr></thead><tbody id="lots"></tbody></table>
+  </section>
+
+  <section class="w">
+    <details id="d-cut"><summary>شوارع واقتطاع ووقف<span id="s-cut"></span></summary><div>
+      <div id="streets" style="display:grid;gap:10px"></div>
+      <button id="b-street" style="justify-self:start">+ شارع</button>
+      <div class="grid">
+        <label>اقتطاع تنظيمي إضافي %<input data-k="reg" id="k-reg" inputmode="decimal"></label>
+        <label>جزء خارج حصص المالكين (وقف) %<input data-k="excl" id="k-excl" inputmode="decimal"></label>
+      </div>
+      <p class="hint">الشوارع والاقتطاع بينخصموا من الكل حسب الحصص. إذا كتبت مساحة الشارع مباشرة، بتنعتمد بدل الطول والعرض.</p>
+    </div></details>
+    <details id="d-meas"><summary>المساحة حسب الواقع (رفع مساحي)<span id="s-meas"></span></summary><div>
+      <label>المساحة المحسوبة م²<input data-k="measured" id="k-measured" inputmode="decimal"></label>
+      <label>أو احسبها من إحداثيات: كل نقطة بسطر، س ثم ص<textarea data-k="coords" id="k-coords" rows="4" dir="ltr" placeholder="1000 2000&#10;1040 2000&#10;1040 2025"></textarea></label>
+      <div class="row"><span id="poly" class="num"></span><button id="b-poly" hidden>استعملها</button></div>
+    </div></details>
+    <details id="d-price"><summary>سعر المتر<span id="s-price"></span></summary><div class="grid">
+      <label>سعر المتر الصافي<input data-k="price" id="k-price" inputmode="decimal"></label>
+      <label>احسب القيمة على<select data-k="priceOn" id="k-priceOn"><option value="deed">مساحة الكوشان</option><option value="measured">مساحة الواقع</option></select></label>
+    </div></details>
+    <details id="d-conv"><summary>تحويل سريع</summary><div class="grid">
+      <label>حصص<input id="v-s" inputmode="decimal"></label><p id="v-so" class="num" style="align-self:end;padding-block:10px"></p>
+      <label>متر مربع صافي<input id="v-a" inputmode="decimal"></label><p id="v-ao" class="num" style="align-self:end;padding-block:10px"></p>
+    </div></details>
+  </section>
+  <div class="bar"><div class="w">
+    <button class="main" id="b-copy">انسخ النتيجة</button><button id="b-img" hidden>صورة</button><button id="b-xls" hidden>Excel</button>
+  </div></div>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button hidden>تراجع</button></div>
+<script src="logic.js"></script>
+<script src="host.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
