@@ -24,7 +24,8 @@ if (!window.claude) {
         }, { signal }).finalMessage();
       } catch (e) {
         if (e instanceof A.APIUserAbortError) throw err('aborted', e);
-        if (e instanceof A.AuthenticationError || e instanceof A.PermissionDeniedError) throw err('bad_key', e);
+        if (e instanceof A.AuthenticationError) throw err('bad_key', e);
+        if (e instanceof A.PermissionDeniedError) throw err('forbidden', e);
         if (e instanceof A.RateLimitError) throw err('rate_limited', e);
         if (e instanceof A.APIConnectionError) throw err('offline', e);
         if (e instanceof A.APIError && /credit balance/i.test(e.message)) throw err('no_credit', e);
@@ -50,11 +51,23 @@ if (!window.claude) {
 
   // ---------- مفتاح Claude ----------
   const drawKey = () => { const k = getKey(); $('key-box').hidden = false; $('key-new').hidden = !!k; $('key-on').hidden = !k; };
-  $('b-key').onclick = () => {
-    const v = $('k-key').value.trim();
-    if (!/^sk-ant-/.test(v)) { $('key-msg').textContent = 'المفتاح لازم يبلّش بـ sk-ant-'; return; }
-    try { localStorage.setItem(KEY, v); } catch { $('key-msg').textContent = 'الجهاز ما سمح بالحفظ.'; return; }
-    $('k-key').value = ''; $('key-msg').textContent = ''; $('read-msg').textContent = ''; drawKey();
+  const keySay = (t, ok) => { $('key-msg').textContent = t; $('key-msg').style.color = ok ? 'var(--ok)' : 'var(--bad)'; };
+  $('b-key').onclick = async () => {
+    const v = $('k-key').value.replace(/[^\x21-\x7e]/g, ''); // النسخ بيجيب معه فراغات ورموز مخفية
+    if (!/^sk-ant-/.test(v)) return keySay('المفتاح لازم يبلّش بـ sk-ant-');
+    if (/^sk-ant-(admin|oat)/.test(v)) return keySay('هاد نوع ثاني من المفاتيح. بدنا مفتاح من صفحة API keys، وبيبلّش بـ sk-ant-api');
+    $('b-key').disabled = true; keySay('بنفحص المفتاح…', true);
+    let warn = '';
+    try { await load(); await new window.Anthropic({ apiKey: v, dangerouslyAllowBrowser: true, maxRetries: 1 }).models.list({ limit: 1 }); } // فحص مجاني
+    catch (e) {
+      const A = window.Anthropic;
+      if (A && e instanceof A.AuthenticationError) { $('b-key').disabled = false; return keySay('Claude ما تعرّف على هالمفتاح. يا إما ناقص بالنسخ، يا إما محذوف. انسخه كامل أو اعمل واحد جديد.'); }
+      if (A && e instanceof A.PermissionDeniedError) { $('b-key').disabled = false; return keySay('Claude رفض الطلب: ' + (e.error?.error?.message || e.message)); }
+      warn = 'انحفظ، بس ما قدرنا نفحصه هلأ. تأكد من الإنترنت.';
+    }
+    $('b-key').disabled = false;
+    try { localStorage.setItem(KEY, v); } catch { return keySay('الجهاز ما سمح بالحفظ.'); }
+    $('k-key').value = ''; keySay(''); drawKey(); $('read-msg').textContent = warn || 'المفتاح شغّال. اكبس «اقرأ واحسب».';
   };
   $('b-unkey').onclick = () => { localStorage.removeItem(KEY); drawKey(); };
   drawKey();

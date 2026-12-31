@@ -1,5 +1,5 @@
 // يخلّي التطبيق يفتح بدون إنترنت. ملفاتنا: الشبكة أولاً (التحديث بيوصل لحاله)، والمكتبات والخطوط: من الكاش أولاً.
-const CACHE = 'land-shares-4';
+const CACHE = 'land-shares-5';
 const CORE = ['./', 'logic.js', 'host.js', 'app.js', 'manifest.webmanifest', 'icons/sky2-192.png'];
 const LIBS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
