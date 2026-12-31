@@ -131,7 +131,7 @@ function drawStreets() {
 let lotSig = '';
 function drawLots() { lotSig = ''; }
 
-const TONES = ['#262e8c', '#4a55c8', '#15173a', '#5b3f9e', '#1d5f8a', '#3a4166', '#7a3b6d', '#0f6b6b'];
+const TONES = ['#0a72b5', '#0f5c8e', '#1e6f9f', '#2b6cb8', '#0d4a73', '#3b6f8c', '#356a9e', '#23598a'];
 function drawMap() {
   const rows = r.rows.map((x, i) => ({ ...x, name: p.owners[i].name, tone: TONES[i % TONES.length] })).filter(x => x.ok).sort((a, b) => b.ratio - a.ratio);
   $('p-map').hidden = rows.length < 2;
@@ -308,19 +308,19 @@ $('b-img').onclick = async () => {
   const F = (w, s) => { g.font = `${w} ${s}px "IBM Plex Sans Arabic",Tahoma,sans-serif`; };
   const cut = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
   const cols = val ? [[1030, 440], [570, 150], [400, 170], [215, 175]] : [[1030, 520], [500, 200], [280, 240]];
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#262e8c'; g.fillRect(0, 0, W, top);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#0a72b5'; g.fillRect(0, 0, W, top);
   g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff';
   head.forEach((t, i) => { F(i ? 400 : 600, i ? 30 : 44); g.fillText(cut(t, W - 100), 1030, 84 + i * 48); });
-  F(500, 26); g.fillStyle = '#5a5d80'; const y0 = top + 48;
+  F(500, 26); g.fillStyle = '#4d6578'; const y0 = top + 48;
   ['المالك', 'الحصص', 'الصافي م²', 'القيمة'].slice(0, cols.length).forEach((t, i) => g.fillText(t, cols[i][0], y0));
   rows.forEach(({ o, x }, i) => {
     const y = top + 70 + i * RH;
-    if (i % 2 === 0) { g.fillStyle = '#eef0fb'; g.fillRect(0, y, W, RH); }
-    g.fillStyle = '#15173a'; F(400, 30); g.fillText(cut(i + 1 + '. ' + (o.name || 'بدون اسم'), cols[0][1]), cols[0][0], y + 42);
+    if (i % 2 === 0) { g.fillStyle = '#e6f5fd'; g.fillRect(0, y, W, RH); }
+    g.fillStyle = '#0f2a3d'; F(400, 30); g.fillText(cut(i + 1 + '. ' + (o.name || 'بدون اسم'), cols[0][1]), cols[0][0], y + 42);
     g.fillText(fmt(x.shares, 4), cols[1][0], y + 42); F(600, 32); g.fillText(fmt(main(x)), cols[2][0], y + 42);
     if (val) { F(400, 28); g.fillText(fmt(x.value), cols[3][0], y + 42); }
   });
-  F(400, 24); g.fillStyle = '#5a5d80'; g.fillText('مجموع الصافي: ' + fmt(rows.reduce((a, q) => a + main(q.x), 0)) + ' م²', 1030, c.height - 38);
+  F(400, 24); g.fillStyle = '#4d6578'; g.fillText('مجموع الصافي: ' + fmt(rows.reduce((a, q) => a + main(q.x), 0)) + ' م²', 1030, c.height - 38);
   c.toBlob(b => b ? give(fname('png'), b) : toast('ما قدرنا نعمل الصورة.'), 'image/png');
 };
 const lib = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
