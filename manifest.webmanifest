@@ -5,14 +5,14 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#262e8c",
+  "background_color": "#ffffff",
   "theme_color": "#262e8c",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    { "src": "icons/area-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/area-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/area-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/area-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/sky-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/sky-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/sky-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/sky-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
